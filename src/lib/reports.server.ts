@@ -18,7 +18,7 @@ import {
 
 type ReportRow = Database["public"]["Tables"]["emergency_reports"]["Row"];
 
-// Read-only client for data every visitor may see (RLS allows anon SELECT on both tables).
+// Read-only client for data every visitor may see (RLS allows anon SELECT on support_resources).
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
   return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
@@ -52,7 +52,9 @@ function toReport(row: ReportRow): Report {
 }
 
 export async function fetchReports(): Promise<Report[]> {
-  const { data, error } = await publicClient()
+  // Reports can hold personal details, so browsers have no direct table access; only this server code reads them.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
     .from("emergency_reports")
     .select("*")
     .order("created_at", { ascending: false })

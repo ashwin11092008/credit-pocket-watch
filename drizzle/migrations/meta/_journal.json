@@ -8,6 +8,13 @@
       "when": 1797133713731,
       "tag": "0000_create_lifelink_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797134672539,
+      "tag": "0001_restrict_emergency_reports_read",
+      "breakpoints": true
     }
   ]
 }
