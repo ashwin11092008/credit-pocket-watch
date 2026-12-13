@@ -1,0 +1,72 @@
+CREATE TABLE public.emergency_reports (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  description text NOT NULL,
+  location text NOT NULL DEFAULT '',
+  input_type text NOT NULL DEFAULT 'text',
+  language text NOT NULL DEFAULT 'en',
+  has_image boolean NOT NULL DEFAULT false,
+  category text NOT NULL DEFAULT 'other',
+  urgency text NOT NULL DEFAULT 'medium',
+  status text NOT NULL DEFAULT 'open',
+  analysis jsonb NOT NULL DEFAULT '{}'::jsonb,
+  is_sample boolean NOT NULL DEFAULT false
+);
+CREATE INDEX emergency_reports_created_at_idx ON public.emergency_reports (created_at DESC);
+GRANT SELECT ON public.emergency_reports TO anon, authenticated;
+GRANT ALL ON public.emergency_reports TO service_role;
+ALTER TABLE public.emergency_reports ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anyone can read emergency reports" ON public.emergency_reports FOR SELECT TO anon, authenticated USING (true);
+
+CREATE TABLE public.support_resources (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  name text NOT NULL,
+  name_hi text NOT NULL DEFAULT '',
+  service_type text NOT NULL DEFAULT 'helpline',
+  phone text NOT NULL,
+  area text NOT NULL DEFAULT 'All India',
+  description text NOT NULL DEFAULT '',
+  description_hi text NOT NULL DEFAULT '',
+  categories text[] NOT NULL DEFAULT '{}',
+  available_24x7 boolean NOT NULL DEFAULT true,
+  verified boolean NOT NULL DEFAULT true,
+  sort_order integer NOT NULL DEFAULT 100
+);
+GRANT SELECT ON public.support_resources TO anon, authenticated;
+GRANT ALL ON public.support_resources TO service_role;
+ALTER TABLE public.support_resources ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Anyone can read support resources" ON public.support_resources FOR SELECT TO anon, authenticated USING (true);
+
+INSERT INTO public.support_resources (name, name_hi, service_type, phone, description, description_hi, categories, sort_order) VALUES
+('National Emergency Number', 'राष्ट्रीय आपातकालीन नंबर', 'emergency', '112', 'Single number for police, fire and ambulance anywhere in India.', 'पूरे भारत में पुलिस, दमकल और एम्बुलेंस के लिए एक ही नंबर।', '{road_accident,natural_disaster,medical,missing_person,food_water,public_safety,other}', 1),
+('Ambulance Service', 'एम्बुलेंस सेवा', 'ambulance', '108', 'Free emergency ambulance and medical response.', 'निःशुल्क आपातकालीन एम्बुलेंस और चिकित्सा सहायता।', '{medical,road_accident,natural_disaster}', 2),
+('Police', 'पुलिस', 'police', '100', 'Report crime, threats, accidents and missing persons.', 'अपराध, खतरा, दुर्घटना और गुमशुदगी की सूचना दें।', '{public_safety,missing_person,road_accident}', 3),
+('Fire & Rescue', 'दमकल और बचाव', 'fire', '101', 'Fire brigade and rescue services.', 'अग्निशमन और बचाव सेवाएँ।', '{public_safety,natural_disaster,road_accident}', 4),
+('NDMA Disaster Helpline', 'एनडीएमए आपदा हेल्पलाइन', 'disaster', '1078', 'National Disaster Management Authority control room for floods, earthquakes and cyclones.', 'बाढ़, भूकंप और चक्रवात के लिए राष्ट्रीय आपदा प्रबंधन प्राधिकरण नियंत्रण कक्ष।', '{natural_disaster,food_water}', 5),
+('State Disaster Control Room', 'राज्य आपदा नियंत्रण कक्ष', 'disaster', '1070', 'State relief commissioner control room for rescue and relief supplies.', 'बचाव और राहत सामग्री के लिए राज्य राहत आयुक्त नियंत्रण कक्ष।', '{natural_disaster,food_water}', 6),
+('District Disaster Control Room', 'जिला आपदा नियंत्रण कक्ष', 'disaster', '1077', 'District-level control room for local relief, shelter, food and water.', 'स्थानीय राहत, आश्रय, भोजन और पानी के लिए जिला स्तरीय नियंत्रण कक्ष।', '{natural_disaster,food_water}', 7),
+('Road Accident Emergency Service', 'सड़क दुर्घटना आपातकालीन सेवा', 'road', '1073', 'Emergency help for road accidents.', 'सड़क दुर्घटना में आपातकालीन सहायता।', '{road_accident}', 8),
+('National Highways Helpline', 'राष्ट्रीय राजमार्ग हेल्पलाइन', 'road', '1033', 'Accident response, ambulance and cranes on national highways.', 'राष्ट्रीय राजमार्गों पर दुर्घटना सहायता, एम्बुलेंस और क्रेन।', '{road_accident}', 9),
+('Ambulance for Mothers & Children', 'माँ और बच्चों के लिए एम्बुलेंस', 'ambulance', '102', 'Free transport for pregnant women and infants.', 'गर्भवती महिलाओं और शिशुओं के लिए निःशुल्क परिवहन।', '{medical}', 10),
+('Health Helpline', 'स्वास्थ्य हेल्पलाइन', 'medical', '104', 'Medical advice and health information by phone.', 'फोन पर चिकित्सा सलाह और स्वास्थ्य जानकारी।', '{medical}', 11),
+('Tele-MANAS Mental Health', 'टेली-मानस मानसिक स्वास्थ्य', 'medical', '14416', 'Free mental health support and counselling.', 'निःशुल्क मानसिक स्वास्थ्य सहायता और परामर्श।', '{medical}', 12),
+('Childline', 'चाइल्डलाइन', 'child', '1098', 'Help for children in distress, lost or missing children.', 'संकट में, खोए या लापता बच्चों के लिए सहायता।', '{missing_person,public_safety}', 13),
+('Women Helpline', 'महिला हेल्पलाइन', 'safety', '1091', 'Emergency help for women facing threats or violence.', 'खतरे या हिंसा का सामना कर रही महिलाओं के लिए आपातकालीन सहायता।', '{public_safety,missing_person}', 14),
+('Rail Madad', 'रेल मदद', 'safety', '139', 'Railway helpline for safety, medical help and missing persons on trains.', 'ट्रेनों में सुरक्षा, चिकित्सा सहायता और गुमशुदा व्यक्तियों के लिए रेलवे हेल्पलाइन।', '{public_safety,missing_person,medical}', 15),
+('Cyber Crime Helpline', 'साइबर अपराध हेल्पलाइन', 'safety', '1930', 'Report online fraud and cyber threats.', 'ऑनलाइन धोखाधड़ी और साइबर खतरों की सूचना दें।', '{public_safety}', 16),
+('Ration / PDS Helpline', 'राशन / पीडीएस हेल्पलाइन', 'food', '1967', 'Food grain and ration supply complaints and support.', 'खाद्यान्न और राशन आपूर्ति संबंधी शिकायतें और सहायता।', '{food_water}', 17);
+
+INSERT INTO public.emergency_reports (created_at, description, location, input_type, language, category, urgency, status, is_sample, analysis) VALUES
+(now() - interval '5 hours', 'Truck hit a bike near the toll plaza on NH-48. Two people are lying on the road, one is bleeding badly from the head and not responding. Traffic is still moving around them.', 'NH-48 toll plaza, Gurugram', 'text', 'en', 'road_accident', 'critical', 'open', true,
+ '{"title":{"en":"Truck–bike collision with unresponsive victim","hi":"ट्रक–बाइक टक्कर, एक घायल बेहोश"},"summary":{"en":"Two people injured after a truck hit a bike on NH-48. One has a severe head injury and is unresponsive while traffic continues to pass.","hi":"NH-48 पर ट्रक की टक्कर से दो लोग घायल। एक के सिर में गंभीर चोट है और वह बेहोश है, जबकि ट्रैफिक चल रहा है।"},"key_facts":[{"en":"2 injured, 1 unresponsive","hi":"2 घायल, 1 बेहोश"},{"en":"Heavy head bleeding","hi":"सिर से भारी रक्तस्राव"},{"en":"Live traffic at the scene","hi":"घटनास्थल पर ट्रैफिक चालू"}],"actions":[{"en":"Call 108 for an ambulance and 1033 for highway help now.","hi":"तुरंत 108 पर एम्बुलेंस और 1033 पर हाईवे सहायता बुलाएँ।"},{"en":"Press a clean cloth firmly on the bleeding wound.","hi":"खून बहते घाव पर साफ कपड़ा कसकर दबाएँ।"},{"en":"Warn oncoming traffic with hazard lights or a person standing well back.","hi":"हैज़र्ड लाइट या दूर खड़े व्यक्ति से आने वाले वाहनों को सचेत करें।"}],"warnings":[{"en":"Do not move the victims unless they are in immediate danger.","hi":"जब तक तत्काल खतरा न हो, घायलों को न हिलाएँ।"}],"confidence":93}'),
+(now() - interval '1 day 3 hours', 'हमारे मोहल्ले में बाढ़ का पानी घरों में घुस गया है। करीब 30 परिवार छत पर फंसे हैं, बिजली नहीं है और पीने का पानी खत्म हो रहा है।', 'राजेंद्र नगर, पटना', 'voice', 'hi', 'natural_disaster', 'critical', 'in_progress', true,
+ '{"title":{"en":"Flood: 30 families stranded on rooftops","hi":"बाढ़: 30 परिवार छतों पर फंसे"},"summary":{"en":"Flood water has entered homes. About 30 families are stranded on rooftops with no electricity and drinking water running out.","hi":"बाढ़ का पानी घरों में घुस गया है। लगभग 30 परिवार छतों पर फंसे हैं, बिजली नहीं है और पीने का पानी खत्म हो रहा है।"},"key_facts":[{"en":"~30 families stranded","hi":"लगभग 30 परिवार फंसे"},{"en":"No electricity","hi":"बिजली नहीं"},{"en":"Drinking water running out","hi":"पीने का पानी खत्म हो रहा है"}],"actions":[{"en":"Call 1078 or 1070 and give the exact locality and number of people.","hi":"1078 या 1070 पर कॉल करें और सही मोहल्ला व लोगों की संख्या बताएँ।"},{"en":"Stay on the highest safe floor and keep phones charged for rescue calls.","hi":"सबसे ऊँची सुरक्षित मंज़िल पर रहें और बचाव कॉल के लिए फोन चार्ज रखें।"},{"en":"Ration remaining drinking water; give priority to children and elderly.","hi":"बचा हुआ पीने का पानी संभालकर उपयोग करें; बच्चों और बुज़ुर्गों को प्राथमिकता दें।"}],"warnings":[{"en":"Do not walk or drive through moving flood water.","hi":"बहते बाढ़ के पानी में पैदल या वाहन से न जाएँ।"},{"en":"Do not touch electrical switches or wires.","hi":"बिजली के स्विच या तारों को न छुएँ।"}],"confidence":95}'),
+(now() - interval '2 days 6 hours', 'My father, 62, has chest pain spreading to his left arm for 20 minutes and is sweating a lot. We are at home and the nearest hospital is 8 km away.', 'Kothrud, Pune', 'text', 'en', 'medical', 'critical', 'resolved', true,
+ '{"title":{"en":"Possible heart attack, 62-year-old man","hi":"संभावित हार्ट अटैक, 62 वर्षीय पुरुष"},"summary":{"en":"A 62-year-old man has had chest pain radiating to the left arm with heavy sweating for 20 minutes — signs consistent with a heart attack.","hi":"62 वर्षीय पुरुष को 20 मिनट से सीने में दर्द है जो बाएँ हाथ तक फैल रहा है और बहुत पसीना आ रहा है — ये हार्ट अटैक के लक्षण हो सकते हैं।"},"key_facts":[{"en":"Chest pain for 20 minutes","hi":"20 मिनट से सीने में दर्द"},{"en":"Pain spreading to left arm, sweating","hi":"दर्द बाएँ हाथ तक, पसीना"},{"en":"Hospital 8 km away","hi":"अस्पताल 8 किमी दूर"}],"actions":[{"en":"Call 108 for an ambulance immediately.","hi":"तुरंत 108 पर एम्बुलेंस बुलाएँ।"},{"en":"Keep him seated, calm and still; loosen tight clothing.","hi":"उन्हें बैठाकर शांत रखें; कसे कपड़े ढीले करें।"},{"en":"Tell the ambulance crew about any medicines or allergies.","hi":"एम्बुलेंस दल को दवाओं या एलर्जी के बारे में बताएँ।"}],"warnings":[{"en":"Do not let him walk or drive himself to hospital.","hi":"उन्हें पैदल या खुद गाड़ी चलाकर अस्पताल न जाने दें।"}],"confidence":90}'),
+(now() - interval '3 days 2 hours', 'My 7 year old daughter Anaya went missing from the Sunday market around 4 pm. She was wearing a yellow frock and red sandals. She does not know our phone number.', 'Sadar Bazaar, Lucknow', 'text', 'en', 'missing_person', 'high', 'in_progress', true,
+ '{"title":{"en":"Missing child: 7-year-old girl from market","hi":"लापता बच्ची: बाज़ार से 7 वर्षीय लड़की"},"summary":{"en":"A 7-year-old girl went missing from a crowded market around 4 pm. She wears a yellow frock and red sandals and does not know a contact number.","hi":"7 वर्षीय बच्ची शाम लगभग 4 बजे भीड़भाड़ वाले बाज़ार से लापता हो गई। उसने पीली फ्रॉक और लाल सैंडल पहने हैं और उसे कोई फोन नंबर याद नहीं है।"},"key_facts":[{"en":"Girl, 7 years old","hi":"लड़की, 7 वर्ष"},{"en":"Yellow frock, red sandals","hi":"पीली फ्रॉक, लाल सैंडल"},{"en":"Last seen around 4 pm at the market","hi":"आख़िरी बार शाम 4 बजे बाज़ार में देखी गई"}],"actions":[{"en":"Call 112 and Childline 1098 now and share a recent photo.","hi":"तुरंत 112 और चाइल्डलाइन 1098 पर कॉल करें और हाल की फोटो साझा करें।"},{"en":"Ask market security and shopkeepers to announce and check CCTV.","hi":"बाज़ार की सुरक्षा और दुकानदारों से घोषणा करने और सीसीटीवी देखने को कहें।"},{"en":"Keep one family member at the place she was last seen.","hi":"परिवार का एक सदस्य उसी जगह रहे जहाँ वह आख़िरी बार दिखी थी।"}],"warnings":[{"en":"Do not wait 24 hours to report a missing child.","hi":"लापता बच्चे की सूचना देने के लिए 24 घंटे इंतज़ार न करें।"}],"confidence":92}'),
+(now() - interval '4 days 8 hours', 'Water tanker has not come to our colony for 5 days. Around 200 households have no drinking water and people are buying costly bottled water.', 'Ward 14, Latur', 'text', 'en', 'food_water', 'medium', 'resolved', true,
+ '{"title":{"en":"Drinking water shortage for 200 households","hi":"200 घरों में पीने के पानी की कमी"},"summary":{"en":"A colony of about 200 households has had no tanker water supply for 5 days and residents depend on costly bottled water.","hi":"लगभग 200 घरों की कॉलोनी में 5 दिनों से टैंकर का पानी नहीं आया है और लोग महँगा बोतलबंद पानी खरीदने को मजबूर हैं।"},"key_facts":[{"en":"~200 households affected","hi":"लगभग 200 घर प्रभावित"},{"en":"No supply for 5 days","hi":"5 दिनों से आपूर्ति नहीं"}],"actions":[{"en":"Call the district control room 1077 and report the ward and number of households.","hi":"जिला नियंत्रण कक्ष 1077 पर कॉल करें और वार्ड व घरों की संख्या बताएँ।"},{"en":"Submit a joint written complaint to the municipal water department.","hi":"नगर निगम जल विभाग को सामूहिक लिखित शिकायत दें।"},{"en":"Prioritise available water for drinking and cooking.","hi":"उपलब्ध पानी पीने और खाना बनाने के लिए प्राथमिकता से रखें।"}],"warnings":[{"en":"Do not drink untreated water from unknown sources.","hi":"अज्ञात स्रोतों का बिना साफ किया पानी न पिएँ।"}],"confidence":88}'),
+(now() - interval '6 days 4 hours', 'A live electric wire has fallen on the road outside the primary school after the storm. Sparks are coming and children will leave school in one hour.', 'Gandhi Road, Bhopal', 'image', 'en', 'public_safety', 'high', 'resolved', true,
+ '{"title":{"en":"Live wire down outside a primary school","hi":"प्राथमिक स्कूल के बाहर बिजली का तार गिरा"},"summary":{"en":"A sparking live electric wire is lying on the road outside a primary school after a storm, shortly before children leave.","hi":"आँधी के बाद प्राथमिक स्कूल के बाहर सड़क पर चिंगारी छोड़ता बिजली का तार पड़ा है और थोड़ी देर में बच्चों की छुट्टी होगी।"},"key_facts":[{"en":"Live, sparking wire on the road","hi":"सड़क पर चिंगारी छोड़ता चालू तार"},{"en":"School closes in one hour","hi":"एक घंटे में स्कूल की छुट्टी"}],"actions":[{"en":"Call 112 and ask for the electricity department to cut power.","hi":"112 पर कॉल करें और बिजली विभाग से बिजली बंद करवाएँ।"},{"en":"Keep everyone at least 10 metres away and block the road.","hi":"सभी को कम से कम 10 मीटर दूर रखें और सड़क रोक दें।"},{"en":"Tell the school to hold children inside until the wire is safe.","hi":"स्कूल से कहें कि तार सुरक्षित होने तक बच्चों को अंदर रखें।"}],"warnings":[{"en":"Do not touch the wire or anything in contact with it, including water.","hi":"तार या उससे जुड़ी किसी चीज़, पानी सहित, को न छुएँ।"}],"confidence":94}');

@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- AI analysis runs only in server code (`src/lib/analysis.server.ts`) through `@lovable.dev/ai-gateway` with a Gemini model the user asked for; no Supabase Edge Functions and no direct Gemini key — this stack uses server functions and the gateway bills the workspace.
+- The AI returns every text field in English and Hindi (`{ en, hi }`) and it is stored as-is in `emergency_reports.analysis`; the language switch only picks a side, it never re-calls the AI.
+- No sign-in (demo mode): both tables are read-only to browsers (anon SELECT); every write goes through a validated server function using the admin client in `src/lib/reports.server.ts`.
+- Reads go through `reportsQuery` / `resourcesQuery` (`src/lib/queries.ts`) with route loaders + `useSuspenseQuery`; invalidate `["reports"]` after any report write.
+- Rules for counting, sorting and normalising reports live in `src/lib/domain.ts` and are covered by `src/test/domain.test.ts`.
+- All visible text comes from `src/lib/i18n.tsx` (`t(key)`); add a key in both `en` and `hi`.
+- Dates render with a fixed locale and India time zone (`formatTime`) so server and browser output match.
